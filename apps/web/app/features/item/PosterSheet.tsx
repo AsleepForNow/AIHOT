@@ -1,5 +1,6 @@
 // Share poster: the server-rendered poster (with a QR code to the article), to save or hand to the
 // system share sheet. Loaded on demand from the article page; a bottom sheet on phones, centred above.
+import { siteHref } from "../../lib/site-path";
 import { useEffect, useState } from "react";
 import { SITE } from "@aihot/site";
 import { Sheet } from "../../components/ui/Sheet";
@@ -9,7 +10,7 @@ import { inWeChat } from "./ReaderTools";
 
 export default function PosterSheet({ id, title, open, onClose }: { id: string; title: string; open: boolean; onClose: () => void }) {
   const t = useT();
-  const src = ogPath(`/og/posters/${id}.png`, useLocale());
+  const src = siteHref(ogPath(`/og/posters/${id}.png`, useLocale()));
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [canShareFile, setCanShareFile] = useState(false);

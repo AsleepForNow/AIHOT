@@ -1,4 +1,5 @@
 // Duplicate reports of one news fact. Desktop expands inline; phones use a sheet.
+import { siteHref } from "../../lib/site-path";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router";
 import { Collapse } from "../../components/ui/Presence";
@@ -15,7 +16,7 @@ import { Link } from "../../lib/link";
 import { apiIn, useLocale, useT, type Locale, type Translate } from "../../lib/i18n";
 
 const reportsUrl = (factId: string, filters: TimelineFilters | undefined, locale: Locale) =>
-  listPath(apiIn(`/groups/${encodeURIComponent(factId)}/reports`, locale), filters ? filterParams(filters) : {});
+  listPath(siteHref(apiIn(`/groups/${encodeURIComponent(factId)}/reports`, locale)), filters ? filterParams(filters) : {});
 
 const labelOf = (group: GroupInfo, t: Translate) => {
   const others = group.additionalSourceCount;

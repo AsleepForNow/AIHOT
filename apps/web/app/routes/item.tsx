@@ -1,3 +1,4 @@
+import { siteHref } from "../lib/site-path";
 import { TopicLinks } from "../components/ui/TopicLinks";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Await, useLoaderData, type ClientLoaderFunctionArgs } from "react-router";
@@ -221,7 +222,7 @@ function ItemView({ item, followups, arrived = false }: Loaded & { arrived?: boo
   };
   const copyMarkdown = async () => {
     try {
-      const res = await fetch(`/items/${item.id}/markdown`);
+      const res = await fetch(siteHref(`/items/${item.id}/markdown`));
       if (!res.ok) throw new Error(String(res.status));
       await copyText(await res.text());
       setToast(t("Markdown 已复制", "Markdown copied"));
@@ -274,7 +275,7 @@ function ItemView({ item, followups, arrived = false }: Loaded & { arrived?: boo
     ...(item.markdownAvailable
       ? [inWeChat()
         ? { key: "markdown", label: t("复制 Markdown", "Copy as Markdown"), icon: (s: number) => <IconDownload size={s} />, onSelect: () => void copyMarkdown() }
-        : { key: "markdown", label: t("导出 Markdown", "Export as Markdown"), icon: (s: number) => <IconDownload size={s} />, href: `/items/${item.id}/markdown`, download: true }]
+        : { key: "markdown", label: t("导出 Markdown", "Export as Markdown"), icon: (s: number) => <IconDownload size={s} />, href: siteHref(`/items/${item.id}/markdown`), download: true }]
       : []),
   ];
   const moreMenu = (

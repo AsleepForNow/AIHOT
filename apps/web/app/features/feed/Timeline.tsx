@@ -2,6 +2,7 @@
 // Keeps its place across back navigation and loads further pages. There is no "new items" prompt:
 // readers refresh for the latest head — on phones also by tapping the tab again. The paged lists
 // (DayList) share its day header and slot.
+import { siteHref } from "../../lib/site-path";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigation } from "react-router";
 import { Collapse } from "../../components/ui/Presence";
@@ -140,7 +141,7 @@ export function TimelineSlot({ at, children, fresh = false, delay = 0, dataKey }
 
 export function Timeline({ initial, filters }: { initial: TimelineResponse; filters: TimelineFilters }) {
   const t = useT();
-  const api = apiIn("/timeline", useLocale());
+  const api = siteHref(apiIn("/timeline", useLocale()));
   const location = useLocation();
   const navigation = useNavigation();
   const readSet = useReadSet();

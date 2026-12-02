@@ -20,15 +20,16 @@ import { rememberPage, APPEARANCE_BOOT_SCRIPT, THEME_COLOR, useAppearanceSync } 
 import { documentRead } from "./lib/api.server";
 import { useHydrated, useHydratedFlag } from "./lib/hydration";
 import { titled } from "./lib/seo";
+import { siteHref } from "./lib/site-path";
 import { webModules } from "./site-modules";
 import { Link } from "./lib/link";
 import { feedPath, localeOf, translator, useLocale, useT } from "./lib/i18n";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "icon", href: "/favicon.ico", sizes: "any" },
-  { rel: "icon", type: "image/png", href: "/icon.png" },
-  { rel: "apple-touch-icon", href: "/apple-icon.png" },
-  { rel: "manifest", href: "/manifest.webmanifest" },
+  { rel: "icon", href: siteHref("/favicon.ico"), sizes: "any" },
+  { rel: "icon", type: "image/png", href: siteHref("/icon.png") },
+  { rel: "apple-touch-icon", href: siteHref("/apple-icon.png") },
+  { rel: "manifest", href: siteHref("/manifest.webmanifest") },
 ];
 
 /** The release rendering this document: once a newer one is deployed, a render error reloads the page (entry.client). */
@@ -60,7 +61,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {webModules().map((m) => m.root?.bootScript && <script key={m.name} dangerouslySetInnerHTML={{ __html: m.root.bootScript }} />)}
         <Meta />
         <Links />
-        <link rel="alternate" type="application/rss+xml" title={t(`${SITE.name} — 精选`, `${SITE.name} — Top Picks`)} href={feedPath("/feed.xml", locale)} />
+        <link rel="alternate" type="application/rss+xml" title={t(`${SITE.name} — 精选`, `${SITE.name} — Top Picks`)} href={siteHref(feedPath("/feed.xml", locale))} />
       </head>
       <body>
         {children}

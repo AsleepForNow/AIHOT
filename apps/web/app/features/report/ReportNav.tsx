@@ -1,5 +1,6 @@
 // Moving between reports: the archive column on wide desktops; on phones the kind switch in the bar
 // (ReportLayout) and recent-issue chips under it, which narrower desktops show above the paper.
+import { siteHref } from "../../lib/site-path";
 import { IntentLink } from "../../components/ui/IntentLink";
 import { useEffect, useRef, useState } from "react";
 import { REPORT_NAMES, type ReportNavigationEntry, type ReportNavigationResponse, type ReportKind } from "@aihot/contracts/reports";
@@ -80,7 +81,7 @@ function ArchiveSection({ g, kind, current, initiallyOpen }: {
     if (!open || loaded || kind !== "daily" || !g.entries.some((e) => e.title === undefined)) return;
     setFailed(false);
     const controller = new AbortController();
-    fetch(apiIn(`/reports/daily/months/${g.id}`, locale), { signal: controller.signal })
+    fetch(siteHref(apiIn(`/reports/daily/months/${g.id}`, locale)), { signal: controller.signal })
       .then((r) => r.ok ? r.json() : null)
       .then((data: ReportNavigationResponse | null) => {
         if (controller.signal.aborted) return;
@@ -129,7 +130,7 @@ function ArchiveSection({ g, kind, current, initiallyOpen }: {
           );
         })}
       </ul>}
-      {kind === "daily" && !open && <noscript><a href={localizePath("/daily/archive", locale)}>{t("查看完整日报归档", "See the full daily archive")}</a></noscript>}
+      {kind === "daily" && !open && <noscript><a href={siteHref(localizePath("/daily/archive", locale))}>{t("查看完整日报归档", "See the full daily archive")}</a></noscript>}
     </details>
   );
 }

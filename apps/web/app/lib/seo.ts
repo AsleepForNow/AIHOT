@@ -1,6 +1,7 @@
 // Page metadata from one place: title template, canonical address, OG images, robots; and list addresses,
 // with the feed filters they carry. The site's name and wording come from site/site.ts;
 //; its address from SITE_URL.
+import { siteHref, webBasePath } from "./site-path.ts";
 import type { MetaDescriptor } from "react-router";
 import { STORY_INDEX_MIN_SOURCES, type StoryDetail, type TimelineFilters } from "@aihot/contracts/site";
 import { REPORT_NAMES, REPORT_NAMES_EN, reportDateLabel, reportDateLabelEn, type ReportDetail } from "@aihot/contracts/reports";
@@ -11,10 +12,10 @@ import { feedPath, hasEnglish, localizePath, ogPath, translator, type Locale, ty
 
 /**
  * The site's address: SITE_URL while rendering on the server (what crawlers and share previews read),
- * the page's own origin in the browser.
+ * the browser's origin and the built mount path on the client.
  */
 export function siteUrl(): string {
-  if (typeof window !== "undefined") return window.location.origin;
+  if (typeof window !== "undefined") return window.location.origin + webBasePath;
   return (process.env.SITE_URL || SITE.defaultUrl).replace(/\/+$/, "");
 }
 
@@ -317,7 +318,7 @@ export function articleLd(input: { locale: Locale; path: string; headline: strin
     inLanguage: inLanguage(input.locale),
     ...(input.publishedAt ? { datePublished: input.publishedAt } : {}),
     ...(input.modifiedAt ? { dateModified: input.modifiedAt } : {}),
-    ...(input.image ? { image: new URL(ogPath(input.image, input.locale), base).href } : {}),
+    ...(input.image ? { image: new URL(siteHref(ogPath(input.image, input.locale)), base).href } : {}),
     ...(input.section?.length ? { articleSection: input.section } : {}),
     isAccessibleForFree: true,
     author: siteOrganization(),

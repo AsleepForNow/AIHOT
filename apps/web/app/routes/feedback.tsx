@@ -1,3 +1,4 @@
+import { siteHref } from "../lib/site-path";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { SITE } from "@aihot/site";
@@ -167,7 +168,7 @@ export default function FeedbackPage() {
     // a document the browser opened fresh falls back to its referrer.
     const explicit = params.get("from");
     const before = explicit ? null : (lastPage() ?? (document.referrer.startsWith(location.origin) ? document.referrer : null));
-    const from = explicit || (before ? new URL(before, location.origin).href : null);
+    const from = explicit || (before ? new URL(siteHref(before), location.origin).href : null);
     // What was just typed comes before an older draft; the email kept with that draft stays. It is taken once:
     // from here it is this page's draft, and a reload brings back what the reader has written since.
     const carried = carriedText(navigation);
@@ -240,7 +241,7 @@ export default function FeedbackPage() {
       form.set("email", draft.email);
       form.set("pageUrl", draft.pageUrl);
       if (shot) form.set("screenshot", shot.file);
-      const res = await fetch("/api/site/feedback", { method: "POST", body: form });
+      const res = await fetch(siteHref("/api/site/feedback"), { method: "POST", body: form });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) return setState({ kind: "error", message: t(refusal(body)) });
       writeDraft(null);

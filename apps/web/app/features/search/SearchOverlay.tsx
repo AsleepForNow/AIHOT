@@ -1,6 +1,7 @@
 // Phone search: opens over the page from the bars' magnifier with the keyboard
 // already up — the field is focused inside the same tap, which iOS requires — and searches 全部动态
 // (/all?q=…). Below the field: this browser's recent searches, topics to browse and what is hot now.
+import { siteHref } from "../../lib/site-path";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Form, useLocation, useNavigation } from "react-router";
 import type { SearchSuggestions } from "@aihot/contracts/site";
@@ -49,7 +50,7 @@ const suggestions = new Map<Locale, Promise<SearchSuggestions>>();
 function loadSuggestions(locale: Locale) {
   let read = suggestions.get(locale);
   if (!read) {
-    read = fetch(apiIn("/search/suggestions", locale))
+    read = fetch(siteHref(apiIn("/search/suggestions", locale)))
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<SearchSuggestions>; })
       .finally(() => { suggestions.delete(locale); });
     suggestions.set(locale, read);

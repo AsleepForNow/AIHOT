@@ -1,6 +1,7 @@
 // Server-side HTTP client for route loaders, and the cache lifetimes routes give their pages. The web
 // process never touches the database; SSR reads the api over loopback with keep-alive, one or two
 // requests per page.
+import { siteRoute } from "./site-path.ts";
 import { createContext, data, redirect, type HeadersArgs } from "react-router";
 import { logError } from "./errors.server.ts";
 
@@ -12,7 +13,7 @@ export const documentRead = createContext<Record<string, string> | null>(null);
 
 /** Document requests and React Router's data requests identify the same page. */
 export function pagePathname(request: Request): string {
-  const path = new URL(request.url).pathname;
+  const path = siteRoute(new URL(request.url).pathname);
   return path === "/_.data" ? "/" : path.replace(/\.data$/, "");
 }
 

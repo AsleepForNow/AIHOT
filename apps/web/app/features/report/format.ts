@@ -1,4 +1,5 @@
 // Names, dates and grouping for daily, weekly and monthly reports.
+import { siteHref, siteRoute } from "../../lib/site-path.ts";
 import { REPORT_KINDS, REPORT_NAMES, REPORT_NAMES_EN, reportDateLabel, reportDateLabelEn, type ReportNavigationEntry, type ReportKind } from "@aihot/contracts/reports";
 import { beijingDate, isoWeekLabel, isoWeekRange, longDateEn, monthDay as engineMonthDay, monthDayEn } from "@aihot/contracts/time";
 import { EDITION_WHEN, REPORTS, SITE, subjectAfter } from "@aihot/site";
@@ -13,7 +14,7 @@ export const KIND_PATH: Record<ReportKind, string> = { daily: "/daily", weekly: 
 
 /** The kind of report a page's address is for, the English edition's (/en/weekly) as well. */
 export function kindFromPath(pathname: string): ReportKind {
-  const path = pagePath(pathname);
+  const path = pagePath(siteRoute(pathname));
   if (path.startsWith("/weekly")) return "weekly";
   if (path.startsWith("/monthly")) return "monthly";
   return "daily";
@@ -23,7 +24,7 @@ export function kindFromPath(pathname: string): ReportKind {
 export const kindName = (kind: ReportKind, locale: Locale): string => (locale === "en" ? REPORT_NAMES_EN : REPORT_NAMES)[kind];
 
 /** The kind's RSS feed, announced in the page head so a reader given the page finds it. */
-export const feedLink = (kind: ReportKind, locale: Locale) => ({ tagName: "link", rel: "alternate", type: "application/rss+xml", title: `${SITE.name} ${kindName(kind, locale)}`, href: feedPath(`/feed/${kind}.xml`, locale) }) as const;
+export const feedLink = (kind: ReportKind, locale: Locale) => ({ tagName: "link", rel: "alternate", type: "application/rss+xml", title: `${SITE.name} ${kindName(kind, locale)}`, href: siteHref(feedPath(`/feed/${kind}.xml`, locale)) }) as const;
 
 export function reportPath(kind: ReportKind, key: string): string {
   return `${KIND_PATH[kind]}/${key}`;

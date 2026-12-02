@@ -1,3 +1,4 @@
+import { siteHref } from "../lib/site-path";
 import { namesEn } from "@aihot/contracts/i18n";
 import { useEffect, useState } from "react";
 import { useLoaderData, useSearchParams } from "react-router";
@@ -181,7 +182,7 @@ export default function AgentPage() {
     setTarget(id);
   };
   /** The plain links that switch tabs in place, at this page's address in its language (as `navigate` goes). */
-  const here = (to: string) => localizePath(to, locale);
+  const here = (to: string) => siteHref(localizePath(to, locale));
   const track = TRACKS.find((w) => w.key === tab);
 
   const chip = "inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-ui-caption text-ink-3";
@@ -214,7 +215,7 @@ export default function AgentPage() {
       <AsideCard title={t("接入资源", "Resources")}>
         <nav aria-label={t("接入资源", "Resources")} className="-mx-2 -mb-1">
           {shownIn(locale, RESOURCES, ([, , note]) => note).map(([l, href, note]) => [l, t(href), note] as const).map(([l, h, note]) => (
-            <a key={h} href={h} target={h.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="group flex items-start gap-2 rounded-control px-2 py-2 transition-colors hover:bg-bg-sunk">
+            <a key={h} href={siteHref(h)} target={h.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="group flex items-start gap-2 rounded-control px-2 py-2 transition-colors hover:bg-bg-sunk">
               <span className="min-w-0 flex-1">
                 <span className="block text-ui-label-lg text-ink-2 group-hover:text-ink">{t(l)}</span>
                 <span className="mt-0.5 block text-ui-caption text-ink-4">{t(note)}</span>

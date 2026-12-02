@@ -49,7 +49,7 @@ export function parseCookies(header: string | undefined): Record<string, string>
   return out;
 }
 
-export function cookie(name: string, value: string, maxAgeSeconds: number, secure: boolean, path = "/"): string {
+export function cookie(name: string, value: string, maxAgeSeconds: number, secure: boolean, path = config.siteBasePath || "/"): string {
   return `${name}=${encodeURIComponent(value)}; Path=${path}; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${secure ? "; Secure" : ""}`;
 }
 

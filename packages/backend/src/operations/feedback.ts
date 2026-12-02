@@ -11,6 +11,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { z } from "zod";
 import { beijingStamp } from "@aihot/contracts/time";
+import { withoutSiteBase } from "@aihot/contracts/site-path";
 import { MODULES } from "@aihot/site/modules";
 import { config, credential, feishuInternalEnabled } from "../config.ts";
 import { sql, type Db } from "../db.ts";
@@ -262,7 +263,8 @@ export function sitePath(pageUrl: string | null): string | null {
   if (!site || !page || !["http:", "https:"].includes(page.protocol)) return null;
   const host = (u: URL) => u.hostname.toLowerCase().replace(/^www\./, "");
   if (host(page) !== host(site) || page.port !== site.port) return null;
-  return page.pathname.toLowerCase().replace(/^\/preview(?=\/|$)/, "").replace(/\/+$/, "") || "/";
+  const pathname = withoutSiteBase(config.siteBasePath, page.pathname);
+  return pathname === null ? null : pathname.toLowerCase().replace(/^\/preview(?=\/|$)/, "").replace(/\/+$/, "") || "/";
 }
 
 export function moduleHandlesFeedback(pageUrl: string | null, surfaceId?: string | null): boolean {

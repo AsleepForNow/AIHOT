@@ -1,3 +1,4 @@
+import { siteHref } from "../lib/site-path";
 import { type ReactNode } from "react";
 import { useRouteLoaderData } from "react-router";
 import { POLICY, SITE } from "@aihot/site";
@@ -132,9 +133,9 @@ export default function MorePage() {
       </div>
       <div className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-ui-caption leading-[2] text-ink-4">
         {/* The terms and the privacy notice have no English edition: English links to the Chinese pages. */}
-        {t(<Link viewTransition to="/terms" className="hover:text-ink-2">{POLICY.terms.name}</Link>, <a href="/terms" className="hover:text-ink-2">{ENGLISH?.policyLinks.terms ?? POLICY.terms.name}</a>)}
-        {t(<Link viewTransition to="/privacy" className="hover:text-ink-2">隐私说明</Link>, <a href="/privacy" className="hover:text-ink-2">{ENGLISH?.policyLinks.privacy ?? "Privacy"}</a>)}
-        <a href={feedPath("/feed.xml", locale)} className="hover:text-ink-2">RSS</a>
+        {t(<Link viewTransition to="/terms" className="hover:text-ink-2">{POLICY.terms.name}</Link>, <a href={siteHref("/terms")} className="hover:text-ink-2">{ENGLISH?.policyLinks.terms ?? POLICY.terms.name}</a>)}
+        {t(<Link viewTransition to="/privacy" className="hover:text-ink-2">隐私说明</Link>, <a href={siteHref("/privacy")} className="hover:text-ink-2">{ENGLISH?.policyLinks.privacy ?? "Privacy"}</a>)}
+        <a href={siteHref(feedPath("/feed.xml", locale))} className="hover:text-ink-2">RSS</a>
         {SITE.github && <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="hover:text-ink-2">{t("GitHub 开源", "Open source on GitHub")}</a>}
         {SITE.poweredBy && <a href={SITE.poweredBy.url} target="_blank" rel="noopener" className="hover:text-ink-2">{t(<>由 {SITE.poweredBy.name} 驱动</>, <>Powered by {SITE.poweredBy.name}</>)}</a>}
         <Filings className="hover:text-ink-2" badgeSize={13} />

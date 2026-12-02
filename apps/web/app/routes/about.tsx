@@ -1,3 +1,4 @@
+import { siteHref } from "../lib/site-path";
 import { Fragment, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { IntentLink } from "../components/ui/IntentLink";
 import { useLoaderData } from "react-router";
@@ -143,14 +144,14 @@ function MakerFace({ src }: { src: string }) {
   const t = useT();
   const [failed, setFailed] = useState(false);
   if (failed) return null;
-  return <img src={src} alt={t(`${ABOUT.maker?.name ?? ""}的头像`, `${EN?.maker?.name ?? ABOUT.maker?.name ?? ""}'s photo`)} width={48} height={48} onError={() => setFailed(true)} className="size-11 shrink-0 rounded-full bg-bg-sunk object-cover ring-1 ring-line xl:size-12" />;
+  return <img src={siteHref(src)} alt={t(`${ABOUT.maker?.name ?? ""}的头像`, `${EN?.maker?.name ?? ABOUT.maker?.name ?? ""}'s photo`)} width={48} height={48} onError={() => setFailed(true)} className="size-11 shrink-0 rounded-full bg-bg-sunk object-cover ring-1 ring-line xl:size-12" />;
 }
 
 function QrCard({ src, kind, title, note }: { src: string; kind: string; title: string; note: string }) {
   const t = useT();
   return (
     <figure className="card flex items-center gap-5 p-5">
-      <img src={src} alt={t(`${kind}二维码`, `${kind} QR code`)} width={112} height={112} loading="lazy" className="size-[104px] shrink-0 rounded-tile border border-line bg-white object-contain p-1.5 sm:size-[112px]" />
+      <img src={siteHref(src)} alt={t(`${kind}二维码`, `${kind} QR code`)} width={112} height={112} loading="lazy" className="size-[104px] shrink-0 rounded-tile border border-line bg-white object-contain p-1.5 sm:size-[112px]" />
       <figcaption className="min-w-0">
         <div className="text-ui-caption text-ink-4">{kind}</div>
         <div className="mt-1 text-ui-body-lg font-semibold leading-snug text-ink">{title}</div>
