@@ -6,9 +6,10 @@ import { PgBoss, type SendOptions, type WorkOptions } from "pg-boss";
 import { config } from "../config.ts";
 import { sql, type Db } from "../db.ts";
 import { shutdownSignal } from "../lib/shutdown.ts";
+import { failureKind } from "../providers/receipts.ts";
 import { logError } from "../lib/log-error.ts";
 import { serverModules, type ModuleQueue } from "../modules.ts";
-export { shutdownSignal } from "../lib/shutdown.ts";
+import { runOwner } from "./runs.ts";
 
 let boss: PgBoss | null = null;
 let starting: Promise<PgBoss> | null = null;
@@ -17,13 +18,14 @@ export interface JobData {
   "content.analyze": { articleId: string; attemptTag?: string };
   "content.extract-body": { articleId: string };
   "events.group": { articleId: string; signalOnly?: boolean; regroup?: boolean };
+  "events.group-signal": { articleId: string; signalOnly?: boolean; regroup?: boolean };
   "events.digest": { storyId: number };
   "sources.fetch": { sourceId: string; force?: boolean };
   "sources.fetch-x": { key: string; sourceIds: string[] };
   "sources.mp": { sourceId: string; reason?: "schedule" | "manual" };
   "notify.selected": { articleId: string; attempt?: number };
   "publication.republish-source": { sourceId: string };
-  "media.prepare": { articleId: string } | { url: string; mode: string; format?: "avif" };
+  "media.prepare": { articleId: string } | { url: string; mode: string; format?: "avif" | "mp4" };
 }
 export type QueueName = keyof JobData;
 
@@ -31,6 +33,7 @@ export const QUEUES = {
   analyze: "content.analyze",
   extractBody: "content.extract-body",
   group: "events.group",
+  groupSignal: "events.group-signal",
   digest: "events.digest",
   fetchSource: "sources.fetch",
   fetchXShard: "sources.fetch-x",
@@ -40,6 +43,15 @@ export const QUEUES = {
   prepareMedia: "media.prepare",
 } as const satisfies Record<string, QueueName>;
 
+/**
+ * Queue order (pg-boss serves higher priority first): live work before history, so a new source's
+ * first import or a backfill never holds up today's news; discussion evidence waits behind reports
+ * in the serial grouping queue, history behind both.
+ */
+export function articlePriority({ historical, signal = false }: { historical: boolean; signal?: boolean }): number {
+  return historical ? -2 : signal ? -1 : 0;
+}
+
 export type QueueOptions = NonNullable<Parameters<PgBoss["createQueue"]>[1]>;
 
 /** Queue definitions in one place; created on first use by any process. */
@@ -47,6 +59,7 @@ const QUEUE_OPTIONS: Record<QueueName, QueueOptions> = {
   [QUEUES.analyze]: { policy: "short", retryLimit: 4, retryDelay: 30, retryBackoff: true, expireInSeconds: 600 },
   [QUEUES.extractBody]: { policy: "short", retryLimit: 2, retryDelay: 120, expireInSeconds: 300 },
   [QUEUES.group]: { policy: "short", retryLimit: 4, retryDelay: 20, retryBackoff: true, expireInSeconds: 600 },
+  [QUEUES.groupSignal]: { policy: "short", retryLimit: 4, retryDelay: 20, retryBackoff: true, expireInSeconds: 600 },
   [QUEUES.digest]: { policy: "short", retryLimit: 3, retryDelay: 60, retryBackoff: true, expireInSeconds: 900 },
   [QUEUES.fetchSource]: { policy: "short", retryLimit: 0, expireInSeconds: 600 },
   [QUEUES.fetchXShard]: { policy: "short", retryLimit: 0, expireInSeconds: 900 },
@@ -182,14 +195,17 @@ export async function workModuleQueues(boss: PgBoss): Promise<void> {
 // Scheduled task bookkeeping: every run leaves a row, so operators see the latest result.
 
 export async function recordRun<T>(job: string, fn: () => Promise<T>): Promise<T> {
-  const [row] = await sql<{ id: number }[]>`INSERT INTO job_runs (job) VALUES (${job}) RETURNING id`;
+  const [row] = await sql<{ id: number }[]>`INSERT INTO job_runs (job, detail) VALUES (${job}, ${sql.json({ owner: await runOwner() })}) RETURNING id`;
   try {
     const result = await fn();
-    const detail = result && typeof result === "object" ? result : { result };
-    await sql`UPDATE job_runs SET status = 'ok', finished_at = now(), detail = ${sql.json(detail as never)} WHERE id = ${row!.id}`;
+    const detail = result && typeof result === "object" && !Array.isArray(result) ? result : { result };
+    await sql`UPDATE job_runs SET status = 'ok', finished_at = now(), detail = ${sql.json(detail as never)} || jsonb_build_object('owner', detail->'owner') WHERE id = ${row!.id} AND status = 'running'`;
     return result;
   } catch (error) {
-    await sql`UPDATE job_runs SET status = 'failed', finished_at = now(), error = ${String(error).slice(0, 4000)} WHERE id = ${row!.id}`;
+    // A paid-call budget is an expected pause, not a failure: record it as skipped so the runs page
+    // keeps its alarms for real failures. Other errors stay failures.
+    const skipped = failureKind(error) === "budget";
+    await sql`UPDATE job_runs SET status = ${skipped ? "skipped" : "failed"}, finished_at = now(), error = ${String(error).slice(0, 4000)} WHERE id = ${row!.id} AND status = 'running'`;
     throw error;
   }
 }
